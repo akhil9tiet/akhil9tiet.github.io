@@ -36,6 +36,10 @@ Merged contributions to AI and developer-tooling projects:
 
 See the full list of [pull requests](https://github.com/pulls?q=is%3Apr+author%3Aakhil9tiet).
 
+## Projects
+
+- **MovieArcs** — interactive emotional-arc visualizations for 13 films, including The Odyssey (2026) ([source](https://github.com/akhil9tiet/MovieArcs))
+
 ## Hire me
 
 Looking for a Senior AI Engineer? See the [hire-me page](https://akhil9tiet.github.io/hire-ai-engineer.html) or reach out at [akhilgupta.swe@gmail.com](mailto:akhilgupta.swe@gmail.com).

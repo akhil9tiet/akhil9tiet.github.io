@@ -39,6 +39,7 @@ See the full list of [pull requests](https://github.com/pulls?q=is%3Apr+author%3
 ## Projects
 
 - **MovieArcs** — interactive emotional-arc visualizations for 13 films, including The Odyssey (2026) ([source](https://github.com/akhil9tiet/MovieArcs))
+- **marketplaceEcom** — marketplace website for publishing items, built with Vite and Supabase ([source](https://github.com/akhil9tiet/marketplaceEcom))
 
 ## Hire me
 

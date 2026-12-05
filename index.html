@@ -4186,25 +4186,20 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1398015018457496&ev=PageView&noscript=1"
 /></noscript>
 
-<!-- glyph: Conway's Game of Life (2026-12-02) -->
-<section class="glyph" aria-hidden="true"><canvas id="glyph-life"></canvas></section>
+<!-- glyph: audio-visualizer bars (2026-12-05) -->
+<section class="glyph" aria-hidden="true"><canvas id="glyph-viz"></canvas></section>
 <style>
 .glyph{margin:0;padding:0;width:100%;min-height:100vh;min-height:100svh;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .glyph canvas{display:block}
 </style>
 <script>
 (function(){
-  var canvas=document.getElementById('glyph-life');
+  var canvas=document.getElementById('glyph-viz');
   if(!canvas)return;
   var ctx=canvas.getContext('2d');
-  var W=0,H=0,raf=null,cols=0,rows=0,cell=14,grid=[],age=[],tick=0,last=0;
-  function seed(){
-    grid=[];age=[];
-    for(var y=0;y<rows;y++){var r=[],a=[];for(var x=0;x<cols;x++){var on=Math.random()<0.16?1:0;r.push(on);a.push(on?1:0);}grid.push(r);age.push(a);}
-    // a few gliders for motion
-    for(var g=0;g<6;g++){var gx=Math.floor(Math.random()*(cols-4))+1,gy=Math.floor(Math.random()*(rows-4))+1;
-      [[1,0],[2,1],[0,2],[1,2],[2,2]].forEach(function(p){grid[gy+p[1]][gx+p[0]]=1;age[gy+p[1]][gx+p[0]]=1;});}
-  }
+  var W=0,H=0,raf=null,t=0,peaks=[];
+  var N=56;
+  for(var i=0;i<N;i++)peaks.push(0);
   function layout(){
     var r=canvas.parentElement.getBoundingClientRect();
     var dpr=Math.min(window.devicePixelRatio||1,2);
@@ -4212,37 +4207,37 @@ src="https://www.facebook.com/tr?id=1398015018457496&ev=PageView&noscript=1"
     canvas.width=W*dpr;canvas.height=H*dpr;
     canvas.style.width=W+'px';canvas.style.height=H+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    cell=W<640?10:14;cols=Math.floor(W/cell);rows=Math.floor(H/cell);
-    seed();draw();
+    draw();
   }
-  function step(){
-    var next=[],alive=0;
-    for(var y=0;y<rows;y++){var r=[];
-      for(var x=0;x<cols;x++){var n=0;
-        for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;
-          n+=grid[(y+dy+rows)%rows][(x+dx+cols)%cols];}
-        var on=grid[y][x]?(n===2||n===3):(n===3);
-        r.push(on?1:0);if(on)alive++;
-        age[y][x]=on?Math.min(age[y][x]+1,40):0;
-      }next.push(r);}
-    grid=next;tick++;
-    if(alive<cols*rows*0.01||tick>900){tick=0;seed();}
+  function level(i){
+    var x=i/N;
+    var env=Math.sin(Math.PI*x);
+    var v=0.55*Math.sin(t*0.021+i*0.55)+0.35*Math.sin(t*0.047-i*0.23)+0.45*Math.sin(t*0.011+i*0.09);
+    var beat=Math.pow(Math.max(0,Math.sin(t*0.055)),6)*0.7;
+    return Math.max(0.04,Math.min(1,(0.32+0.38*v+beat*env)*(0.35+0.65*env)));
   }
   function draw(){
     ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    var ox=(W-cols*cell)/2,oy=(H-rows*cell)/2;
-    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){if(!grid[y][x])continue;
-      var a=age[y][x];
-      ctx.fillStyle=a<3?'#9fd8ff':(a<12?'#e8e8e8':'#ffe9a8');
-      ctx.fillRect(ox+x*cell+1,oy+y*cell+1,cell-2,cell-2);}
+    var bw=W*0.86/N,gap=bw*0.32,base=H*0.78,maxH=H*0.56,x0=(W-bw*N)/2;
+    for(var i=0;i<N;i++){
+      var lv=level(i),h=lv*maxH,x=x0+i*bw;
+      if(lv>peaks[i])peaks[i]=lv;else peaks[i]=Math.max(lv,peaks[i]-0.004);
+      var grad=ctx.createLinearGradient(0,base-h,0,base);
+      grad.addColorStop(0,'#ffe9a8');grad.addColorStop(0.45,'#7dd3fc');grad.addColorStop(1,'#2563eb');
+      ctx.fillStyle=grad;
+      ctx.fillRect(x,base-h,bw-gap,h);
+      ctx.fillRect(x,base+6,bw-gap,h*0.22);
+      ctx.fillStyle='#e8e8e8';
+      ctx.fillRect(x,base-peaks[i]*maxH-8,bw-gap,3);
+    }
   }
-  function frame(ts){
-    if(ts-last>110){last=ts;step();draw();}
+  function frame(){
+    t++;draw();
     raf=requestAnimationFrame(frame);
   }
   function start(){
     layout();
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){draw();return;}
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){t=120;draw();return;}
     window.addEventListener('resize',layout);
     raf=requestAnimationFrame(frame);
     if('IntersectionObserver' in window){

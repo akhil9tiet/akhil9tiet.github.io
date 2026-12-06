@@ -16,6 +16,12 @@ Akhil Gupta is a Senior AI Engineer at Tesla with 10+ years of software engineer
 - **AI engineering** — LLM applications, retrieval, and production AI systems
 - **Open source** — fixes and features in NVIDIA NVSentinel, Microsoft PyRIT, Meta Pyrefly, Hugging Face Diffusers, and more (see [pull requests](https://github.com/pulls?q=is%3Apr+author%3Aakhil9tiet))
 
+## Skills
+
+- **Languages** — Python and TypeScript, with open-source fixes in Rust and Go codebases
+- **AI systems** — agentic workflows, LLM tool calling, retrieval-augmented generation (RAG), evals
+- **Engineering** — production backend systems, developer tooling, open-source contribution
+
 ## Open source highlights
 
 Merged contributions to AI and developer-tooling projects:

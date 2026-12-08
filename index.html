@@ -4186,20 +4186,23 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1398015018457496&ev=PageView&noscript=1"
 /></noscript>
 
-<!-- glyph: audio-visualizer bars (2026-12-05) -->
-<section class="glyph" aria-hidden="true"><canvas id="glyph-viz"></canvas></section>
+<!-- glyph: contagion spread (2026-12-08) -->
+<section class="glyph" aria-hidden="true"><canvas id="glyph-contagion"></canvas></section>
 <style>
 .glyph{margin:0;padding:0;width:100%;min-height:100vh;min-height:100svh;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .glyph canvas{display:block}
 </style>
 <script>
 (function(){
-  var canvas=document.getElementById('glyph-viz');
+  var canvas=document.getElementById('glyph-contagion');
   if(!canvas)return;
   var ctx=canvas.getContext('2d');
-  var W=0,H=0,raf=null,t=0,peaks=[];
-  var N=56;
-  for(var i=0;i<N;i++)peaks.push(0);
+  var W=0,H=0,raf=null,cols=0,rows=0,cells=[],age=[],tick=0;
+  var CELL=14;
+  function seed(){
+    cells=new Array(cols*rows).fill(0);age=new Array(cols*rows).fill(0);
+    for(var s=0;s<5;s++){var x=(Math.random()*cols)|0,y=(Math.random()*rows)|0;cells[y*cols+x]=1;}
+  }
   function layout(){
     var r=canvas.parentElement.getBoundingClientRect();
     var dpr=Math.min(window.devicePixelRatio||1,2);
@@ -4207,37 +4210,37 @@ src="https://www.facebook.com/tr?id=1398015018457496&ev=PageView&noscript=1"
     canvas.width=W*dpr;canvas.height=H*dpr;
     canvas.style.width=W+'px';canvas.style.height=H+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    draw();
+    cols=Math.ceil(W/CELL);rows=Math.ceil(H/CELL);seed();draw();
   }
-  function level(i){
-    var x=i/N;
-    var env=Math.sin(Math.PI*x);
-    var v=0.55*Math.sin(t*0.021+i*0.55)+0.35*Math.sin(t*0.047-i*0.23)+0.45*Math.sin(t*0.011+i*0.09);
-    var beat=Math.pow(Math.max(0,Math.sin(t*0.055)),6)*0.7;
-    return Math.max(0.04,Math.min(1,(0.32+0.38*v+beat*env)*(0.35+0.65*env)));
+  function step(){
+    var next=cells.slice();
+    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
+      var i=y*cols+x;
+      if(cells[i]===1){age[i]++;if(age[i]>90&&Math.random()<0.02){next[i]=2;}}
+      else if(cells[i]===0){
+        var n=0;
+        for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+          var xx=x+dx,yy=y+dy;
+          if(xx>=0&&yy>=0&&xx<cols&&yy<rows&&cells[yy*cols+xx]===1)n++;
+        }
+        if(n>0&&Math.random()<0.10+0.07*n)next[i]=1;
+      }else if(Math.random()<0.001){next[i]=0;age[i]=0;}
+    }
+    cells=next;tick++;
+    if(tick%900===0)seed();
   }
   function draw(){
     ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    var bw=W*0.86/N,gap=bw*0.32,base=H*0.78,maxH=H*0.56,x0=(W-bw*N)/2;
-    for(var i=0;i<N;i++){
-      var lv=level(i),h=lv*maxH,x=x0+i*bw;
-      if(lv>peaks[i])peaks[i]=lv;else peaks[i]=Math.max(lv,peaks[i]-0.004);
-      var grad=ctx.createLinearGradient(0,base-h,0,base);
-      grad.addColorStop(0,'#ffe9a8');grad.addColorStop(0.45,'#7dd3fc');grad.addColorStop(1,'#2563eb');
-      ctx.fillStyle=grad;
-      ctx.fillRect(x,base-h,bw-gap,h);
-      ctx.fillRect(x,base+6,bw-gap,h*0.22);
-      ctx.fillStyle='#e8e8e8';
-      ctx.fillRect(x,base-peaks[i]*maxH-8,bw-gap,3);
+    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
+      var i=y*cols+x;if(!cells[i])continue;
+      ctx.fillStyle=cells[i]===1?(age[i]<12?'#ffe9a8':'#f59e0b'):'#1e3a5f';
+      ctx.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2);
     }
   }
-  function frame(){
-    t++;draw();
-    raf=requestAnimationFrame(frame);
-  }
+  function frame(){step();draw();raf=requestAnimationFrame(frame);}
   function start(){
     layout();
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){t=120;draw();return;}
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){for(var k=0;k<140;k++)step();draw();return;}
     window.addEventListener('resize',layout);
     raf=requestAnimationFrame(frame);
     if('IntersectionObserver' in window){

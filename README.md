@@ -51,6 +51,8 @@ See the full list of [pull requests](https://github.com/pulls?q=is%3Apr+author%3
 
 Looking for a Senior AI Engineer? See the [hire-me page](https://akhil9tiet.github.io/hire-ai-engineer.html) or reach out at [akhilgupta.swe@gmail.com](mailto:akhilgupta.swe@gmail.com).
 
+Connect with Akhil Gupta on [LinkedIn](https://www.linkedin.com/in/akhil-gupta) or browse his open-source work on [GitHub](https://github.com/akhil9tiet).
+
 ## Pages
 
 - `index.html` — main portfolio

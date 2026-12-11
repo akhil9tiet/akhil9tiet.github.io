@@ -4186,22 +4186,24 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1398015018457496&ev=PageView&noscript=1"
 /></noscript>
 
-<!-- glyph: contagion spread (2026-12-08) -->
-<section class="glyph" aria-hidden="true"><canvas id="glyph-contagion"></canvas></section>
+<!-- glyph: radar sweep (2026-12-11) -->
+<section class="glyph" aria-hidden="true"><canvas id="glyph-radar"></canvas></section>
 <style>
 .glyph{margin:0;padding:0;width:100%;min-height:100vh;min-height:100svh;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .glyph canvas{display:block}
 </style>
 <script>
 (function(){
-  var canvas=document.getElementById('glyph-contagion');
+  var canvas=document.getElementById('glyph-radar');
   if(!canvas)return;
   var ctx=canvas.getContext('2d');
-  var W=0,H=0,raf=null,cols=0,rows=0,cells=[],age=[],tick=0;
-  var CELL=14;
+  var W=0,H=0,raf=null,angle=0,blips=[];
   function seed(){
-    cells=new Array(cols*rows).fill(0);age=new Array(cols*rows).fill(0);
-    for(var s=0;s<5;s++){var x=(Math.random()*cols)|0,y=(Math.random()*rows)|0;cells[y*cols+x]=1;}
+    blips=[];
+    for(var i=0;i<26;i++){
+      var a=Math.random()*Math.PI*2,r=0.12+Math.random()*0.84;
+      blips.push({a:a,r:r,glow:0,size:2+Math.random()*3.5,amber:Math.random()<0.3});
+    }
   }
   function layout(){
     var r=canvas.parentElement.getBoundingClientRect();
@@ -4210,37 +4212,46 @@ src="https://www.facebook.com/tr?id=1398015018457496&ev=PageView&noscript=1"
     canvas.width=W*dpr;canvas.height=H*dpr;
     canvas.style.width=W+'px';canvas.style.height=H+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    cols=Math.ceil(W/CELL);rows=Math.ceil(H/CELL);seed();draw();
-  }
-  function step(){
-    var next=cells.slice();
-    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
-      var i=y*cols+x;
-      if(cells[i]===1){age[i]++;if(age[i]>90&&Math.random()<0.02){next[i]=2;}}
-      else if(cells[i]===0){
-        var n=0;
-        for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
-          var xx=x+dx,yy=y+dy;
-          if(xx>=0&&yy>=0&&xx<cols&&yy<rows&&cells[yy*cols+xx]===1)n++;
-        }
-        if(n>0&&Math.random()<0.10+0.07*n)next[i]=1;
-      }else if(Math.random()<0.001){next[i]=0;age[i]=0;}
-    }
-    cells=next;tick++;
-    if(tick%900===0)seed();
+    draw();
   }
   function draw(){
     ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
-      var i=y*cols+x;if(!cells[i])continue;
-      ctx.fillStyle=cells[i]===1?(age[i]<12?'#ffe9a8':'#f59e0b'):'#1e3a5f';
-      ctx.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2);
+    var cx=W/2,cy=H/2,R=Math.min(W,H)*0.46;
+    ctx.strokeStyle='rgba(52,211,153,0.28)';ctx.lineWidth=1;
+    for(var i=1;i<=4;i++){ctx.beginPath();ctx.arc(cx,cy,R*i/4,0,Math.PI*2);ctx.stroke();}
+    ctx.beginPath();
+    ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);
+    ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);
+    ctx.stroke();
+    for(var s=0;s<60;s++){
+      var a0=angle-s*0.012;
+      ctx.fillStyle='rgba(52,211,153,'+(0.16*(1-s/60)).toFixed(3)+')';
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,R,a0-0.013,a0);ctx.closePath();ctx.fill();
     }
+    ctx.strokeStyle='rgba(167,243,208,0.95)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(angle)*R,cy+Math.sin(angle)*R);ctx.stroke();
+    for(var j=0;j<blips.length;j++){
+      var b=blips[j];
+      var d=((angle-b.a)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+      if(d<0.05)b.glow=1;else b.glow*=0.992;
+      if(b.glow<0.02)continue;
+      var x=cx+Math.cos(b.a)*R*b.r,y=cy+Math.sin(b.a)*R*b.r;
+      ctx.fillStyle=b.amber?'rgba(245,158,11,'+b.glow.toFixed(3)+')':'rgba(110,231,183,'+b.glow.toFixed(3)+')';
+      ctx.beginPath();ctx.arc(x,y,b.size*(0.7+0.6*b.glow),0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(x,y,b.size+7*(1-b.glow),0,Math.PI*2);ctx.stroke();
+    }
+    ctx.fillStyle='#a7f3d0';
+    ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fill();
   }
-  function frame(){step();draw();raf=requestAnimationFrame(frame);}
+  function frame(){angle=(angle+0.008)%(Math.PI*2);draw();raf=requestAnimationFrame(frame);}
   function start(){
-    layout();
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){for(var k=0;k<140;k++)step();draw();return;}
+    seed();layout();
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      angle=2.2;for(var k=0;k<blips.length;k++)blips[k].glow=0.8;draw();return;
+    }
     window.addEventListener('resize',layout);
     raf=requestAnimationFrame(frame);
     if('IntersectionObserver' in window){

@@ -48,6 +48,17 @@ See the full list of [pull requests](https://github.com/pulls?q=is%3Apr+author%3
 - **MovieArcs** — interactive emotional-arc visualizations for 13 films, including The Odyssey (2026) ([source](https://github.com/akhil9tiet/MovieArcs))
 - **marketplaceEcom** — marketplace website for publishing items, built with Vite and Supabase ([source](https://github.com/akhil9tiet/marketplaceEcom))
 
+## FAQ
+
+**Who is Akhil Gupta?**
+Akhil Gupta is a Senior AI Engineer at Tesla with 10+ years of software engineering experience, focused on agentic AI systems and LLM applications.
+
+**What does Akhil Gupta work on?**
+Autonomous agents, tool-using LLM applications, retrieval-augmented generation (RAG), evals, and the production infrastructure that makes AI systems reliable — primarily in Python and TypeScript.
+
+**Where can I see Akhil Gupta's open-source work?**
+Merged contributions to projects from Microsoft, NVIDIA, Meta, and Hugging Face are listed under [Open source highlights](#open-source-highlights) above, with the full list on [GitHub](https://github.com/pulls?q=is%3Apr+author%3Aakhil9tiet).
+
 ## Hire me
 
 Looking for a Senior AI Engineer? See the [hire-me page](https://akhil9tiet.github.io/hire-ai-engineer.html) or reach out at [akhilgupta.swe@gmail.com](mailto:akhilgupta.swe@gmail.com).
